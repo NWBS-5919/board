@@ -7,11 +7,18 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
+import org.springframework.beans.factory.annotation.Value;
+
 @Component                                         // Spring이 만들어서 필요한 곳에 넣어 줌(DI)
 public class JwtProvider {
     // 도장(비밀키). 32글자 이상. 실무에선 코드에 안 쓰고 환경변수로 뺌!
-    private final SecretKey key = Keys.hmacShaKeyFor(
-            "study-board-secret-key-at-least-32-bytes!!".getBytes(StandardCharsets.UTF_8));
+
+    private final SecretKey key;
+
+    public JwtProvider(@Value("${jwt.secret}") String secret) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
+    
     private final long validMs = 1000L * 60 * 60;   // 유효시간 1시간
 
     // 밴드 만들기: 회원 번호를 적고 도장 찍기
